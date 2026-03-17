@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dhisha Travels</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+            background-image: url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+            color: #333;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(255, 255, 255, 0.15);
+            z-index: -1;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            padding: 1.5rem;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1.5rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.3);
+        }
+
+        header .logo {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 4px solid white;
+            object-fit: cover;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+        }
+
+        header h1 {
+            font-size: 2.5rem;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        nav ul {
+            list-style: none;
+            padding: 0;
+            margin: 0.5rem 0 0 0;
+        }
+
+        nav ul li {
+            display: inline;
+            margin: 0 1rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: bold;
+            transition: color 0.3s;
+            font-size: 1.1rem;
+        }
+
+        nav a:hover { color: #ffeb3b; }
+
+        section {
+            padding: 2rem;
+            text-align: center;
+            background-color: rgba(255, 255, 255, 0.92);
+            margin: 1rem auto;
+            max-width: 1200px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .map-container {
+            margin: 1rem auto;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 3px solid #007bff;
+        }
+
+        .map-container iframe {
+            width: 100%;
+            height: 500px;
+            border: 0;
+        }
+
+        .location-inputs {
+            margin-top: 1rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .location-inputs { grid-template-columns: 1fr; }
+            header { flex-direction: column; gap: 1rem; }
+            header .logo { width: 100px; height: 100px; }
+            header h1 { font-size: 1.8rem; }
+        }
+
+        input, button {
+            display: block;
+            width: 100%;
+            margin: 0.5rem 0;
+            padding: 0.8rem;
+            border-radius: 5px;
+            border: 1px solid #ddd;
+            box-sizing: border-box;
+        }
+
+        .btn-row { display: flex; gap: 10px; }
+        .btn-row button { flex: 1; }
+
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        button:hover { background-color: #218838; }
+        .btn-danger { background-color: #dc3545; }
+
+        .route-info {
+            background: #e7f3ff;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .route-info.active { display: block; }
+
+        .qr-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin: 1rem 0;
+        }
+
+        .qr-code-display {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            display: inline-block;
+            margin: 1rem 0;
+        }
+
+        .qr-code-display img { width: 200px; height: 200px; }
+
+        .car-list-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .car-list-modal.active { display: flex; }
+
+        .car-list-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            max-width: 400px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .car-list-content h3 { margin-top: 0; color: #333; }
+
+        .car-list-item {
+            padding: 1rem;
+            margin: 0.5rem 0;
+            background: #f8f9fa;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .car-list-item:hover { background: #e9ecef; border-color: #007bff; }
+        .car-list-item h4 { margin: 0; color: #333; }
+        .car-list-item p { margin: 5px 0 0; color: #28a745; font-weight: bold; }
+
+        .close-btn { background: #dc3545; margin-top: 1rem; }
+
+        .selected-car-box {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .selected-car-box.active { display: block; }
+
+        .whatsapp-button {
+            background-color: #25d366;
+            border: none;
+            border-radius: 50%;
+            cursor: pointer;
+            width: 60px;
+            height: 60px;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .whatsapp-button:hover { transform: scale(1.1); }
+        .whatsapp-button img { width: 35px; height: 35px; }
+
+        form { max-width: 450px; margin: 0 auto; text-align: left; }
+        form label { font-weight: bold; margin-top: 0.5rem; display: block; }
+
+        footer {
+            background-color: rgba(33, 37, 41, 0.95);
+            color: white;
+            text-align: center;
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <img src="Gemini_Generated_Image_67mbde67mbde67mb.png" alt="Dhisha Travels Logo" class="logo">
+        <div>
+            <h1>Dhisha Travels</h1>
+            <nav>
+                <ul>
+                    <li><a href="#home">Home</a></li>
+                    <li><a href="#map">Plan Your Trip</a></li>
+                    <li><a href="#cars">Select Car</a></li>
+                    <li><a href="#contact">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <section id="home">
+        <h2>🚗 Welcome to Dhisha Travels</h2>
+        <p>Plan your trip by selecting your route, then choose your car!</p>
+        <img src="https://images.unsplash.com/photo-1449965408869-eaa3f722e40d?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&q=80" alt="Travel" style="max-width: 100%; border-radius: 8px; margin-top: 1rem;">
+    </section>
+
+    <section id="map">
+        <h2>🗺️ Plan Your Trip</h2>Enter your trip
+        <p route below - Map par pura route show hoga</p>
+        
+        <div class="location-inputs">
+            <div>
+                <label>🔍 From :</label>
+                <input type="text" id="from-input" placeholder="Enter starting point">
+            </div>
+            <div>
+                <label>🔍 To :</label>
+                <input type="text" id="to-input" placeholder="Enter destination">
+            </div>
+        </div>
+        
+        <div class="btn-row">
+            <button onclick="calculateRoute()">🛣️ Show Route</button>
+            <button onclick="clearSelections()" class="btn-danger">🗑️ Clear</button>
+        </div>
+
+        <!-- Map jisme route show hoga -->
+        <div class="map-container">
+            <iframe id="mapFrame" 
+                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d453324.26804887014!2d75.56990607493826!3d22.89114989920057!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3962fcad1b410ddb%3A0x96ec4da356240f4!2sIndore%2C+Madhya+Pradesh!5e0!3m2!1sen!2sin!4v1700000000000" 
+                allowfullscreen="" 
+                loading="lazy">
+            </iframe>
+        </div>
+
+        <div class="route-info" id="routeInfo">
+            <h4>📍 Route Details</h4>
+            <p><strong>From:</strong> <span id="fromDisplay">-</span></p>
+            <p><strong>To:</strong> <span id="toDisplay">-</span></p>
+        </div>
+    </section>
+
+    <section id="cars">
+        <h2>🚕 Select Your Car</h2>
+        
+        <div class="qr-section">
+            <h3>📱 Scan QR to Select Car</h3>
+            <div class="qr-code-display">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://dhishtravels.com/cars" alt="QR Code">
+            </div>
+            <p><strong>OR</strong></p>
+            <button onclick="showCarList()" style="background: white; color: #667eea; font-size: 1.2rem; padding: 1rem 2rem;">📋 View Car List</button>
+        </div>
+
+        <div class="selected-car-box" id="selectedCarBox">
+            <h4>✅ Car Selected</h4>
+            <p id="selectedCarName">Car: <strong></strong></p>
+            <p id="selectedCarPrice">Rate: <strong></strong> /km</p>
+            <button onclick="showCarList()" style="width: auto; padding: 5px 15px;">Change</button>
+        </div>
+    </section>
+
+    <div class="car-list-modal" id="carListModal">
+        <div class="car-list-content">
+            <h3>🚗 Select Your Car</h3>
+            <p>Choose a car:</p>
+            
+            <div class="car-list-item" onclick="selectCar('Swift Dzire', 15)">
+                <h4>Swift Dzire</h4>
+                <p>₹15/km • 4 Seater</p>
+            </div>
+            
+            <div class="car-list-item" onclick="selectCar('Maruti Ertiga', 20)">
+                <h4>Maruti Ertiga</h4>
+                <p>₹20/km • 7 Seater</p>
+            </div>
+            
+            <div class="car-list-item" onclick="selectCar('Toyota Innova', 25)">
+                <h4>Toyota Innova</h4>
+                <p>₹25/km • 7 Seater</p>
+            </div>
+            
+            <div class="car-list-item" onclick="selectCar('Honda City', 18)">
+                <h4>Honda City</h4>
+                <p>₹18/km • 5 Seater</p>
+            </div>
+            
+            <div class="car-list-item" onclick="selectCar('Tempo Traveller', 35)">
+                <h4>Tempo Traveller</h4>
+                <p>₹35/km • 12 Seater</p>
+            </div>
+            
+            <button class="close-btn" onclick="closeCarList()">❌ Close</button>
+        </div>
+    </div>
+
+    <section id="contact">
+        <h2>📞 Contact Us</h2>
+        <form id="booking-form">
+            <label>👤 Name:</label>
+            <input type="text" id="name" required>
+            <label>📱 Phone:</label>
+            <input type="tel" id="phone" required>
+            <label>📍 From:</label>
+            <input type="text" id="from-form" readonly>
+            <label>📍 To:</label>
+            <input type="text" id="to-form" readonly>
+            <label>🚗 Car:</label>
+            <input type="text" id="car-form" readonly>
+            <button type="submit">✅ Book Now</button>
+        </form>
+    </section>
+
+    <button class="whatsapp-button" onclick="openWhatsApp()">
+        <img src="https://img.icons8.com/color/48/000000/whatsapp.png" alt="WhatsApp">
+    </button>
+
+    <footer>
+        <p>&copy; 2024 Dhisha Travels</p>
+    </footer>
+
+    <script>
+        function calculateRoute() {
+            const fromPlace = document.getElementById('from-input').value.trim();
+            const toPlace = document.getElementById('to-input').value.trim();
+
+            if (!fromPlace || !toPlace) {
+                alert('Please enter both From (Kaha se) and To (Kaha tak) locations!');
+                return;
+            }
+
+            // Map ko update karke route show karein
+            const mapFrame = document.getElementById('mapFrame');
+            const encodedFrom = encodeURIComponent(fromPlace);
+            const encodedTo = encodeURIComponent(toPlace);
+            
+            // Google Maps embed URL with directions - ye Google jaisa dikhega
+            const embedUrl = `https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d453324.26804887014!2d75.56990607493826!3d22.89114989920057!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMjjCsDUzJzEyLjYiTiA3NcKwMzQnMjAuNCJF!5e1!3m2!1shi!2sin!4v1772286234026!5m2!1shi!2sin!5m2!1s${encodedFrom}!2s${encodedTo}!5e1!3m2!1shi!2sin!4v1`;
+            
+            // Direction mode with travel type
+            const directionUrl = `https://www.google.com/maps/embed/v1/directions?key=YOUR_API_KEY&origin=${encodedFrom}&destination=${encodedTo}&mode=driving`;
+            
+            // Simple method - Google Maps search URL
+            mapFrame.src = `https://www.google.com/maps/dir/${encodedFrom}/${encodedTo}?output=embed`;
+            
+            // Route info show karein
